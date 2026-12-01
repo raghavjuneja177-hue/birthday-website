@@ -15,8 +15,8 @@ export default function VoiceMessage() {
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
 
-  const toggle = async () => {
-    if (!ref.current) return;
+  const toggle = () => {
+    if (!content.voiceSrc) return;
 
     if (playing) {
       ref.current.pause();
@@ -25,11 +25,7 @@ export default function VoiceMessage() {
 
     document.querySelector("audio[data-bg]")?.pause();
 
-    try {
-      await ref.current.play();
-    } catch (error) {
-      console.error("VOICE PLAY ERROR:", error);
-    }
+    ref.current.play();
   };
 
   const handleEnded = () => {
@@ -39,9 +35,7 @@ export default function VoiceMessage() {
     const bgMusic = document.querySelector("audio[data-bg]");
 
     if (bgMusic) {
-      bgMusic.play().catch((error) => {
-        console.error("BACKGROUND MUSIC ERROR:", error);
-      });
+      bgMusic.play().catch(() => {});
     }
   };
 
@@ -62,29 +56,27 @@ export default function VoiceMessage() {
 
           <audio
             ref={ref}
-            src={content.voiceSrc}
-            preload="metadata"
+            src={content.voiceSrc || undefined}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={handleEnded}
-            onTimeUpdate={(e) => {
-              const duration = e.target.duration || 1;
-
+            onTimeUpdate={(e) =>
               setPct(
-                (e.target.currentTime / duration) * 100
-              );
-            }}
-            onError={(e) => {
-              console.error(
-                "AUDIO ERROR:",
-                e.currentTarget.error
-              );
-            }}
+                (e.target.currentTime /
+                  (e.target.duration || 1)) *
+                  100
+              )
+            }
           />
 
           <button
             onClick={toggle}
-            className="h-14 w-14 shrink-0 rounded-full bg-gold/90 text-ink"
+            aria-label={
+              playing
+                ? "Pause voice message"
+                : "Play voice message"
+            }
+            className="h-14 w-14 shrink-0 rounded-full bg-gold/90 text-ink shadow-[0_0_30px_rgba(217,178,111,0.4)] active:scale-95"
           >
             {playing ? "❚❚" : "▶"}
           </button>
