@@ -78,7 +78,7 @@ const MEDIA = {
   // Abhi tumne audio files nahi daali hain,
   // isliye empty rakha hai.
 
-  voiceMessage: "/assets/voice.mpeg",
+  voiceSrc: "/assets/voice.mpeg",
   backgroundMusic: "/assets/music.mp3",
 
 
