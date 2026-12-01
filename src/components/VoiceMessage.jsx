@@ -15,27 +15,35 @@ export default function VoiceMessage() {
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
 
-  const toggle = () => {
-    if (!content.voiceSrc) return;
+  const toggle = async () => {
+    if (!ref.current) return;
 
     if (playing) {
       ref.current.pause();
       return;
     }
 
+    // Background music pause
     document.querySelector("audio[data-bg]")?.pause();
 
-    ref.current.play();
+    try {
+      await ref.current.play();
+    } catch (error) {
+      console.error("VOICE PLAY ERROR:", error);
+    }
   };
 
   const handleEnded = () => {
     setPlaying(false);
     setPct(0);
 
+    // Resume background music
     const bgMusic = document.querySelector("audio[data-bg]");
 
     if (bgMusic) {
-      bgMusic.play().catch(() => {});
+      bgMusic.play().catch((error) => {
+        console.error("BACKGROUND MUSIC ERROR:", error);
+      });
     }
   };
 
@@ -54,21 +62,31 @@ export default function VoiceMessage() {
       <Reveal className="w-full max-w-md">
         <div className="glass flex items-center gap-4 rounded-full p-3 pr-6">
 
+          {/* AUDIO */}
           <audio
             ref={ref}
-            src={content.voiceSrc || undefined}
+            src="/assets/voice.mpeg"
+            controls
+            preload="metadata"
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={handleEnded}
-            onTimeUpdate={(e) =>
+            onTimeUpdate={(e) => {
+              const duration = e.target.duration || 1;
+
               setPct(
-                (e.target.currentTime /
-                  (e.target.duration || 1)) *
-                  100
-              )
-            }
+                (e.target.currentTime / duration) * 100
+              );
+            }}
+            onError={(e) => {
+              console.error(
+                "AUDIO ERROR:",
+                e.currentTarget.error
+              );
+            }}
           />
 
+          {/* CUSTOM PLAY BUTTON */}
           <button
             onClick={toggle}
             aria-label={
@@ -81,6 +99,7 @@ export default function VoiceMessage() {
             {playing ? "❚❚" : "▶"}
           </button>
 
+          {/* WAVEFORM */}
           <div className="flex h-10 flex-1 items-center gap-[3px]">
             {bars.map((h, i) => (
               <span
@@ -90,7 +109,9 @@ export default function VoiceMessage() {
                     ? "bg-blush"
                     : "bg-white/20"
                 }`}
-                style={{ height: `${h}%` }}
+                style={{
+                  height: `${h}%`,
+                }}
               />
             ))}
           </div>
